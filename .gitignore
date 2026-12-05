@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Built warehouse (rebuildable with: python3 src/run_pipeline.py --full)
+data/warehouse/*.sqlite
+data/warehouse/*.sqlite-*
+data/warehouse/*.tmp.sqlite
+
+# Run logs are local working notes, not part of the repo
+logs/
+
+# Local editor files
+.idea/
+.vscode/
+*.swp
