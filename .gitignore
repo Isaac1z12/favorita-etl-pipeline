@@ -11,6 +11,10 @@ data/warehouse/*.sqlite
 data/warehouse/*.sqlite-*
 data/warehouse/*.tmp.sqlite
 
+# Large raw source files are fetched, not committed (same rule as
+# Favorita's 863 MB train.csv, which lives outside the repo)
+data/raw/rossmann/train.csv
+
 # Run logs are local working notes, not part of the repo
 logs/
 

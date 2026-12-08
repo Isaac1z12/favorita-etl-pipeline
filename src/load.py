@@ -160,18 +160,37 @@ def load_mart_fact(connection, fact_rows):
     return len(fact_rows)
 
 
+def ensure_pipeline_runs_source(connection):
+    """Add the ``source`` column to pipeline_runs if it is missing.
+
+    Warehouses built before the Rossmann source was added (2026-12-08)
+    have no ``source`` column; the DEFAULT 'favorita' backfills their
+    existing rows. Safe to call on every run.
+    """
+    columns = [row[1] for row in connection.execute(
+        "PRAGMA table_info(pipeline_runs)").fetchall()]
+    if "source" not in columns:
+        connection.execute(
+            "ALTER TABLE pipeline_runs ADD COLUMN source TEXT "
+            "NOT NULL DEFAULT 'favorita'")
+
+
 def record_run(connection, run):
-    """Insert one row in pipeline_runs; returns its run_id."""
+    """Insert one row in pipeline_runs; returns its run_id.
+
+    ``run`` may carry "source" ('favorita' or 'rossmann'); it
+    defaults to 'favorita' so existing callers are unchanged.
+    """
     cursor = connection.execute(
         "INSERT INTO pipeline_runs (started_at, finished_at, mode, "
         "rows_extracted, rows_staged, rows_mart, zero_fill_rows, "
         "checks_passed, checks_failed, duration_seconds, watermark_date, "
-        "status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "status, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (run["started_at"], run.get("finished_at"), run["mode"],
          run.get("rows_extracted"), run.get("rows_staged"),
          run.get("rows_mart"), run.get("zero_fill_rows"),
          run.get("checks_passed"), run.get("checks_failed"),
          run.get("duration_seconds"), run.get("watermark_date"),
-         run["status"]),
+         run["status"], run.get("source", "favorita")),
     )
     return cursor.lastrowid
